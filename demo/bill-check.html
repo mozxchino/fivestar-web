@@ -8,17 +8,18 @@
 
 <script src="lib/skeleton.js"></script><script src="lib/photo.js?v=r1103p"></script><script src="lib/ux-staff.js"></script><script src="lib/ux-data.js?v=1105k"></script><script src="lib/ux-motion.js?v=1106m"></script>
 <style>
-/* 0093 (Mos 3 พ.ย.): approved mock design/r1103/bill-check/page.html */
+/* 0093 (Mos 3 พ.ย.): approved mock design/r1103/bill-check/page.html · 0106 (Mos 29 พ.ย.): approved canvas "เทียบบิล ใบอ่านไม่ผ่าน" */
 .red { background: var(--tint-destructive); }
 .okc { background: var(--tint-success); }
 .big { font: 600 26px/1.25 var(--font-head); color: var(--color-destructive); margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
+.big.ink { color: var(--color-foreground); }
 .okc .big { color: var(--color-success); }
 .step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; align-items: start; }
 .step .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 15px var(--font-head); background: var(--color-fill); }
 .step.bad .n { background: var(--color-destructive); color: #fff; }
 .step.ok .n { background: var(--tint-success); color: var(--color-success); }
 .step h3 { margin: 2px 0 2px; font: 600 17px/1.3 var(--font-head); }
-.step .q { margin: 0 0 8px; color: var(--color-ink-soft); font-size: 14px; }
+.step .q, .card .q { margin: 0 0 8px; color: var(--color-ink-soft); font-size: 14px; }
 .cmp { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: center; font-size: 15px; margin: 8px 0 6px; font-variant-numeric: tabular-nums; }
 .cmp .h { color: var(--color-ink-soft); font-size: 13px; }
 .cmp .x { color: var(--color-destructive); font-weight: 700; }
@@ -27,6 +28,40 @@
 .step .btn.sm { margin: 8px 0 0; }
 .step .field { margin-top: 10px; }
 .foot-note { color: var(--color-ink-soft); font-size: 14px; text-align: center; margin-top: 16px; }
+/* 0106 "AI อ่านใบไม่ผ่าน" · bk- = this page only (ui.css owns .row .nm .meta .seg .done) */
+.unk .bk-lead { margin: 0 0 4px; color: var(--color-ink-soft); font-size: 15px; }
+.unk .bk-row { padding: 14px 0 12px; border-top: .5px solid var(--color-separator); }
+.unk .bk-row:first-of-type { border-top: 0; }
+.unk .bk-nm { font-weight: 600; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; margin: 6px 0 2px; }
+.unk .bk-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--color-ink-soft); font-size: 14px; font-variant-numeric: tabular-nums; }
+.unk .bk-row.ok .bk-nm, .unk .bk-row.ok .bk-meta { color: var(--color-ink-soft); }
+.unk .ask { margin: 8px 0 0; font-size: 15px; }
+.unk .ask a { display: inline-block; padding: 10px 4px; }
+.unk .bk-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.unk .bk-seg .btn.sm { margin: 8px 0 0; flex-direction: column; align-items: center; line-height: 1.25; }
+.unk .bk-seg .btn.sm small { font-weight: 400; font-size: 13px; color: var(--color-ink-soft); }
+.unk .keep { margin: 8px 0 0; font-size: 14px; }
+.unk .bk-done { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 0; }
+.unk .bk-done p { margin: 0; font-size: 15px; color: var(--color-success); }
+.unk .bk-done .btn.sm { margin: 0; flex: none; }
+.unk .redo { margin-top: 6px; padding-top: 12px; border-top: .5px solid var(--color-separator); }
+.unk .redo .btn { margin: 0; }
+.unk .redo p { margin: 8px 0 0; text-align: center; }
+.paylink + p { margin: 8px 0 0; text-align: center; }
+.fb { margin-top: 20px; }
+.line { background: var(--color-fill); border-radius: var(--radius-sm); padding: 12px 14px; margin: 6px 0 0; }
+.line .bk-nm { font-weight: 600; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.line .bk-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--color-ink-soft); font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.in input.left { text-align: left; }
+.opts { display: grid; gap: 8px; margin-top: 6px; }
+.opts .chk.ux-ndc { margin: 0; }
+.opts .chk:has(input:checked) { box-shadow: inset 0 0 0 2px var(--color-primary); }
+.opts small { display: block; color: var(--color-ink-soft); font-size: 14px; }
+.why { margin: 6px 4px 0; font-size: 14px; }
+.cost { margin-top: 14px; background: var(--tint-wait); border-radius: var(--radius-sm); padding: 12px 14px; }
+.cost .kv { padding: 0; color: var(--color-foreground); }
+.cost .kv b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cost p { margin: 6px 0 0; font-size: 14px; color: var(--color-ink-soft); }
 </style></head><body ontouchstart="">
 <header class="topbar"><a class="back" href="owner.html" aria-label="กลับหน้าวันนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><img class="logo" src="img/logo-96.png" alt="" width="44" height="44"><div><h1>เทียบบิล</h1><div class="sub" id="sub">ใบส่งของ CPF</div></div></header>
 <div class="sk"><span class="vh">กำลังเปิด…</span><div class="card"><i class="sk-b" style="--w:30%;--h:14px"></i><i class="sk-b" style="--w:70%;--h:30px;--gap:10px"></i><i class="sk-b" style="--w:100%;--h:16px;--gap:12px"></i><i class="sk-b" style="--w:100%;--h:16px;--gap:8px"></i></div><div class="card"><i class="sk-b" style="--w:50%;--h:18px"></i><i class="sk-b" style="--w:80%;--h:14px;--gap:8px"></i></div><div class="card"><i class="sk-b" style="--w:50%;--h:18px"></i><i class="sk-b" style="--w:80%;--h:14px;--gap:8px"></i></div></div>
@@ -37,6 +72,13 @@
   <div id="paySlipBox" hidden><label class="field" for="payP">รูปสลิปโอน</label><label class="btn" id="payPL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>แนบรูปสลิป <input id="payP" type="file" accept="image/*" hidden></label>
   <p id="payPS" class="muted"></p></div></div>
   <div class="foot"><button type="button" class="btn primary" id="payOK">บันทึกยอดที่จ่าย</button><p id="payM" class="muted" role="status"></p></div></dialog>
+<dialog id="bindS" class="bsheet" aria-labelledby="bindT"><div class="body"><div class="grab"></div><div class="hd"><b id="bindT">บรรทัดนี้คือสินค้าไหน</b><button type="button" class="x" aria-label="ปิด">✕</button></div>
+  <div class="line" id="bindL"></div>
+  <label class="field" for="bindQ">สินค้าในร้าน</label><div class="in"><input id="bindQ" class="left" type="text" enterkeyhint="search" placeholder="ค้นชื่อสินค้า" autocomplete="off"></div>
+  <div class="opts" id="bindO" role="radiogroup" aria-label="สินค้าในร้าน"></div>
+  <p class="muted why" id="bindW"></p>
+  <div class="cost" id="bindC" hidden></div></div>
+  <div class="foot"><button type="button" class="btn primary" id="bindOK" disabled>เลือกสินค้าก่อน</button><p id="bindM" class="muted" role="status"></p></div></dialog>
 <script>
 (async () => {
   const $ = (i) => document.getElementById(i);
@@ -60,32 +102,86 @@
 
   const paySh = UXD.sheet($("payS")), payV = $("payV"), payM = $("payM"), payOK = $("payOK"), paySlip = [];
   Photo.picker(supabase, $("payP"), { paths: paySlip, type: "payslip", name: "รูปสลิป", max: 1, status: $("payPS"), gallery: true });
-  let B = null, urls = null;
+  const bindSh = UXD.sheet($("bindS"));
+  let B = null, urls = null, PR = [], tried = false, rechecked = false, busy = false, editQty = null;
 
   async function load() {
-    const { data, error } = await supabase.rpc("bill_check", { oid });
+    const [{ data, error }, pr] = await Promise.all([supabase.rpc("bill_check", { oid }),
+      supabase.from("products").select("id,name,unit,pack_size,buy_unit,cost_price,cpf_codes,active,kind,supplier").order("sort")]);
     if (error) return fail("เปิดบิลไม่ขึ้น\n" + App.errText(error));
     if (!data) return fail("ไม่พบบิลนี้\nกลับไปหน้าเจ้าของแล้วกดแถบแดงอีกครั้ง");
-    B = data; draw();
+    B = data; PR = (pr.data || []).filter((p) => p.kind === "cpf" || p.supplier === "cpf");
+    // 0106: a read that failed before this page listed its lines (todo) → judge it once to get them (no model call)
+    if (B.read_status === "failed" && B.todo == null && !tried) { tried = true; await App.fn("receive-notify", { order_id: oid, recheck: true }).catch(() => {}); return load(); }
+    draw();
   }
+
+  // ---- 0106 "AI อ่านใบไม่ผ่าน": every line the owner must answer before the same readings are judged again ----
+  const TODO = () => [].concat(B.todo || []);
+  const owner = (code) => code ? PR.find((p) => (p.cpf_codes || []).includes(code)) : null;
+  const costOf = (p) => { const r = (B.rows || []).find((x) => x.product_id === p.id); return r && r.cost != null ? +r.cost : p.cost_price; };
+  const done = (t) => t.kind === "code" ? !!owner(t.code) : B.fix?.[t.code] != null && editQty !== t.code;
+  const packW = (t) => t.buy_unit || "แพ็ค";
+  function unkRow(t) {
+    if (t.kind === "code") {
+      const p = owner(t.code), head = `<div class="bk-nm">${esc(t.bill_name || "-")}</div><div class="bk-meta">${t.code ? `<span>รหัส ${esc(t.code)}</span>` : ""}<span>จำนวน ${nn(t.qty)}</span><span>รวม ${nn(t.amount)} บาท</span></div>`;
+      if (p) return `<div class="bk-row ok"><span class="pill" data-tone="ok">เลือกแล้ว</span>${head}<div class="bk-done"><p>= ${esc(p.name)} ทุน ${b2(costOf(p) ?? 0)} บาท</p><button type="button" class="btn sm" data-bind="${esc(t.code)}" ${busy ? "disabled" : ""}>เปลี่ยน</button></div></div>`;
+      return `<div class="bk-row"><span class="pill" data-tone="bad">${t.code ? "รหัสใหม่" : "อ่านรหัสไม่ได้"}</span>${head}`
+        + (t.code ? `<button type="button" class="btn sm" data-bind="${esc(t.code)}">เลือกว่าเป็นสินค้าไหน</button>` : `<p class="muted keep">ไม่มีรหัสบนใบ เทียบเองจากรูปข้างล่าง</p>`) + `</div>`;
+    }
+    const head = `<div class="bk-nm">${esc(t.bill_name || "-")} (${esc(t.name)})</div><div class="bk-meta"><span>รหัส ${esc(t.code)}</span><span>รวม ${nn(t.amount)} บาท</span></div>`;
+    if (done(t)) { const got = +B.fix[t.code], r = got / t.pack_size;
+      return `<div class="bk-row ok"><span class="pill" data-tone="ok">เลือกแล้ว</span>${head}<div class="bk-done"><p>บนใบเขียน ${nn(r)} ${esc(packW(t))} = ${nn(got)} ${esc(UXM.unit(t.unit))} (จำแล้ว)</p><button type="button" class="btn sm" data-reqty="${esc(t.code)}" ${busy ? "disabled" : ""}>เปลี่ยน</button></div></div>`; }
+    return `<div class="bk-row"><span class="pill" data-tone="wait">AI 2 ตัวอ่านจำนวนไม่ตรงกัน</span>${head}`
+      + `<p class="ask">บนใบเขียนจำนวนเท่าไร <a href="#" data-pics>ดูรูปใบ</a></p><div class="bk-seg">`
+      + t.raws.map((r) => `<button type="button" class="btn sm" data-qty="${esc(t.code)}" data-raw="${r}">${nn(r)} ${esc(packW(t))}<small>${nn(r * t.pack_size)} ${esc(UXM.unit(t.unit))} ${esc(packW(t))}ละ ${nn(t.amount / r)}</small></button>`).join("")
+      + `</div><p class="muted keep">เลือกครั้งเดียว แอปจำไว้ ครั้งหน้าไม่ถาม</p></div>`;
+  }
+  function unkSection() {
+    const T = TODO(), left = T.filter((t) => !done(t)).length, fixable = T.some((t) => t.kind !== "code" || t.code);
+    if (!T.length) return `<h2 class="sh">AI อ่านใบไม่ผ่าน</h2><div class="card"><p class="q">${esc(B.read_why || "อ่านใบส่งของไม่ได้")}</p><p class="muted" style="margin:0">เทียบรูปกับตัวเลขข้างล่างเอง</p></div>`;
+    let html = T.map(unkRow).join("");
+    // the first open line gets the one red button of the screen
+    html = html.replace(/<button type="button" class="btn sm" data-bind=("[^"]*")>เลือกว่าเป็นสินค้าไหน/, `<button type="button" class="btn sm primary" data-bind=$1>เลือกว่าเป็นสินค้าไหน`);
+    const h = busy ? "แก้ครบแล้ว" : rechecked && left ? "อ่านใหม่แล้ว ยังไม่ผ่าน" : !left ? "แก้ครบแล้ว" : "AI อ่านใบไม่ผ่าน";
+    return `<h2 class="sh">${h}</h2><div class="card unk">${left ? `<p class="bk-lead">แก้ให้ครบ แล้วแอปอ่านใบใหม่ให้</p>` : ""}${html}`
+      + (fixable ? `<div class="redo"><button type="button" class="btn${!left ? " primary" : ""}" id="redo" ${left || busy ? "disabled" : ""}${busy ? ' style="opacity:1"' : ""}>${busy ? "กำลังอ่านใบใหม่…" : "อ่านใบใหม่"}</button>`
+        + `<p class="muted">${busy ? "กำลังตรวจใบอีกรอบ" : left ? `เหลือแก้ ${left} บรรทัด` : "กดแล้วแอปตรวจใบนี้อีกรอบ"}</p></div>` : "") + `</div>`;
+  }
+  const failedRead = () => B.read_status === "failed";
 
   function draw() {
     const rows = B.rows || [], paid = B.paid, sys = +B.system || 0, gap = B.gap == null ? null : +B.gap;
     $("sub").textContent = `ใบส่งของ ${["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."][new Date(B.for_date + "T00:00:00Z").getUTCDay()]} ${UXS.thd(B.for_date)}`;
     const photoBtn = (cls) => (B.photos || []).length ? `<button type="button" class="btn ${cls}" id="pics">ดูรูปใบส่งของ</button>` : `<p class="muted">ไม่มีรูปใบส่งของ</p>`;
     const kv = `<div class="kv"><span>จ่ายจริง</span><b>${paid == null ? "-" : b2(paid) + " บาท"}</b></div><div class="kv"><span>ระบบคิด</span><b>${b2(sys)} บาท</b></div>`;
+    const payUrl = `owner.html?d=${B.for_date}&pay=${encodeURIComponent(oid)}`;
     let h;
     if (paid == null) {
-      h = `<div class="card"><span class="pill" data-tone="wait">ยังไม่จ่าย</span><div class="big" style="color:var(--color-foreground)">ยังไม่ได้บันทึกว่าจ่าย</div>${kv}${photoBtn("sm")}</div>
-        <a class="btn" href="owner.html?d=${B.for_date}">ไปจ่ายบิลที่หน้าวันนี้</a>`;
+      if (failedRead()) {
+        // 0106: fix before paying · the pay field fills by itself once the read passes
+        h = `<div class="card"><span class="pill" data-tone="wait">ยังไม่จ่าย</span><div class="big ink">ยังไม่ได้บันทึกว่าจ่าย</div>
+          <div class="kv"><span>ยอดบนใบ</span><b>${busy ? "กำลังอ่าน…" : "AI ยังอ่านไม่ได้"}</b></div><div class="kv"><span>ระบบคิด</span><b>${b2(sys)} บาท</b></div>${photoBtn("sm")}</div>`
+          + unkSection() + `<a class="btn paylink" href="${payUrl}">จ่ายเลย ใส่ยอดเองจากใบ</a><p class="muted">อ่านใบผ่านแล้ว ยอดจะเติมให้เอง</p>`;
+      } else if (B.bill_total != null) {
+        h = `<div class="card"><span class="pill" data-tone="wait">ยังไม่จ่าย</span><div class="big ink">ยอดบนใบ ${b2(B.bill_total)} บาท</div>
+          <div class="kv"><span>ระบบคิด</span><b>${b2(sys)} บาท</b></div>${photoBtn("sm")}
+          <a class="btn primary" href="${payUrl}" style="margin-top:12px">จ่ายบิล ${b2(B.bill_total)} บาท</a><p class="muted" style="margin:8px 0 0;text-align:center">กดแล้วไปหน้าจ่ายบิล ยอดเติมให้แล้ว แนบสลิปแล้วบันทึก</p></div>`
+          + priceCard(rows, false);
+      } else {
+        h = `<div class="card"><span class="pill" data-tone="wait">ยังไม่จ่าย</span><div class="big ink">ยังไม่ได้บันทึกว่าจ่าย</div>${kv}${photoBtn("sm")}</div>
+          <a class="btn" href="owner.html?d=${B.for_date}">ไปจ่ายบิลที่หน้าวันนี้</a>`;
+      }
     } else if (B.settled_at || Math.abs(gap) <= 1) {
       // matched, or the owner accepted the gap with a reason → the bill is closed
       h = `<div class="card okc"><span class="pill" data-tone="ok">ตรงแล้ว</span><div class="big">${B.settled_at && Math.abs(gap) > 1 ? `ยอมรับส่วนต่าง ${b2(Math.abs(gap))} บาท` : "บิลตรงแล้ว"}</div>${kv}
         ${B.gap_note ? `<p class="muted">เหตุผล ${esc(B.gap_note)}</p>` : ""}${photoBtn("sm")}</div>
         <p class="foot-note">ไม่มีอะไรต้องแก้</p>`;
     } else {
-      h = `<div class="card red"><span class="pill" data-tone="bad">ไม่ตรง</span><div class="big">ต่างกัน ${b2(Math.abs(gap))} บาท</div>${kv}${hasBill() ? photoBtn("sm") : `<p class="err" style="margin:8px 0 0">อ่านใบส่งของไม่ได้ เทียบรูปกับตัวเลขข้างล่างเอง</p>${photoBtn("tonal")}`}</div>`
-        + (hasBill() ? steps(rows, paid, gap) : noBill(rows, sys));
+      h = `<div class="card red"><span class="pill" data-tone="bad">ไม่ตรง</span><div class="big">ต่างกัน ${b2(Math.abs(gap))} บาท</div>${kv}${photoBtn("sm")}</div>`
+        + (hasBill() ? steps(rows, paid, gap)
+          : failedRead() ? unkSection() + `<details class="fold fb"><summary><span>ไม่ใช้ AI เทียบเองจากรูป</span><span class="chip">เปิดดู</span></summary>${noBill(rows, sys)}</details>`
+          : `<p class="err" style="margin:8px 0 0">อ่านใบส่งของไม่ได้ เทียบรูปกับตัวเลขข้างล่างเอง</p>` + noBill(rows, sys));
     }
     app.innerHTML = h + `<p id="msg" class="err" role="alert" style="white-space:pre-line"></p>`;
     app.hidden = false; wire();
@@ -96,6 +192,23 @@
   const unitOf = (r) => +r.bill_qty > 0 && r.bill_amount != null ? +r.bill_amount / +r.bill_qty : null;
   const pill = (ok, t) => `<span class="pill" data-tone="${ok ? "ok" : "bad"}">${t}</span>`;
   const step = (n, tone, t, sub, body) => `<div class="card step ${tone}"><span class="n">${n}</span><div><h3>${t}</h3><p class="q">${sub}</p>${body}</div></div>`;
+  const pBadOf = (rows) => rows.filter((r) => unitOf(r) != null && (r.cost == null || Math.abs(unitOf(r) - +r.cost) > 0.005));
+  // what the system would say with every bill price used (0106 "ใช้แล้วยอดตรง X") · same sum as app.bill_system_total
+  const sysWithBill = (rows) => Math.round(rows.reduce((s, r) => s + (+r.received || 0) * (unitOf(r) ?? (+r.cost || 0)), 0) * (1 + (+B.fee_pct || 0) / 100) * 100) / 100;
+  const perU = (r) => r.unit ? ` (ต่อ${esc(UXM.unit(r.unit))})` : "";
+  const priceRows = (pBad) => `<div class="cmp"><span class="h"></span><span class="h">บนใบ</span><span class="h">ในระบบ</span>`
+    + pBad.map((r) => `<span>${esc(r.name)}${perU(r)}</span><b>${nn(unitOf(r))}</b><span class="x">${r.cost == null ? "-" : nn(+r.cost)}</span>`).join("") + `</div>`;
+  const useBtns = (pBad, prim) => (pBad.length > 1 ? `<button type="button" class="btn sm${prim ? " primary" : ""}" data-useall>ใช้ราคาบนใบทั้ง ${pBad.length} รายการ</button>` : "")
+    + pBad.map((r) => `<button type="button" class="btn sm${prim && pBad.length === 1 ? " primary" : ""}" data-use="${esc(r.product_id)}">${pBad.length > 1 ? `ใช้แค่ ${esc(r.name)} ${nn(unitOf(r))}` : `ใช้ราคาบนใบ ${nn(unitOf(r))} บาท`}</button>`).join("");
+  // read passed, not paid yet: prices to fix (before or after paying, the paid amount does not change)
+  function priceCard(rows) {
+    const pBad = pBadOf(rows);
+    if (!pBad.length) return "";
+    const diff = Math.round((+B.bill_total - (+B.system || 0)) * 100) / 100, after = sysWithBill(rows);
+    return `<h2 class="sh">ราคาบนใบต่างจากระบบ</h2><div class="card"><p class="q">แก้ก่อนหรือหลังจ่ายก็ได้ ไม่กระทบยอดที่จ่าย</p>${pill(false, `ไม่ตรง ${pBad.length} รายการ`)}${priceRows(pBad)}`
+      + (Math.abs(diff) > 1 ? `<p class="q">ระบบคิดต่างจากบนใบ ${b2(Math.abs(diff))} บาท มาจาก ${pBad.length} ราคานี้</p>` : "") + useBtns(pBad, false)
+      + (Math.abs(after - +B.bill_total) <= 1 ? `<p class="q" style="margin-top:8px">ใช้แล้ว ระบบคิดตรงกับบนใบ ${b2(B.bill_total)} บาท</p>` : "") + `</div>`;
+  }
 
   function steps(rows, paid, gap) {
     // 1 จำนวน: a row not on the bill (bill_qty null) counts as 0 there · a bill row nobody received (received 0) shows up too
@@ -105,13 +218,13 @@
       : pill(false, `ไม่ตรง ${qBad.length} รายการ`) + `<div class="cmp"><span class="h"></span><span class="h">บนใบ</span><span class="h">ลงรับ</span>`
         + qBad.map((r) => `<span>${esc(r.name)}</span><b>${nn(+r.bill_qty || 0)}</b><span class="x">${nn(+r.received || 0)}</span>`).join("") + `</div>`
         + `<a class="btn sm${s1 ? "" : " primary"}" href="receive.html?d=${B.for_date}">แก้ใบรับ</a>`;
-    // 2 ราคาต่อตัว: bill line ÷ bill qty vs the cost on that day
-    const pBad = rows.filter((r) => unitOf(r) != null && (r.cost == null || Math.abs(unitOf(r) - +r.cost) > 0.005));
+    // 2 ราคาต่อตัว: bill line ÷ bill qty vs the cost on that day · 0106: one red "ทั้ง N รายการ" + "ใช้แค่ X" (one red button a screen)
+    const pBad = pBadOf(rows);
     const s2 = !pBad.length, prim2 = s1;   // one red button a screen: step 1 first
+    const after = sysWithBill(rows);
     const b2_ = s2 ? pill(true, "ตรงทุกรายการ")
-      : pill(false, `ไม่ตรง ${pBad.length} รายการ`) + `<div class="cmp"><span class="h"></span><span class="h">บนใบ</span><span class="h">ในระบบ</span>`
-        + pBad.map((r) => `<span>${esc(r.name)}</span><b>${nn(unitOf(r))}</b><span class="x">${r.cost == null ? "-" : nn(+r.cost)}</span>`).join("") + `</div>`
-        + pBad.map((r) => `<button type="button" class="btn sm${prim2 ? " primary" : ""}" data-use="${esc(r.product_id)}">ใช้ราคาบนใบ ${pBad.length > 1 ? esc(r.name) + " " : ""}${nn(unitOf(r))} บาท</button>`).join("");
+      : pill(false, `ไม่ตรง ${pBad.length} รายการ`) + priceRows(pBad) + useBtns(pBad, prim2)
+        + (Math.abs(after - +paid) <= 1 ? `<p class="q" style="margin:8px 0 0">ใช้แล้วยอดตรง ${b2(paid)} บาท</p>` : "");
     // 3 ยอดรวม: bill total vs paid
     const s3 = B.bill_total != null && Math.abs(+B.bill_total - +paid) <= 1;
     const b3 = s3 ? pill(true, `ตรง ${b2(paid)} บาท`)
@@ -126,7 +239,7 @@
       + step(2, s2 ? "ok" : "bad", "ราคาต่อตัว", "บนใบส่งของ กับ ราคาทุนในระบบ", b2_)
       + step(3, s3 ? "ok" : "bad", "ยอดรวม", "บนใบส่งของ กับ ที่จ่าย", b3)
       + step(4, first ? "" : "bad", "ยังต่างอยู่", "ทำ 1–3 ครบแล้วยังไม่ตรง<br>ถามเซลล์ CPF หรือยอมรับส่วนต่าง", b4)
-      + `<p class="foot-note">ยอดตรงแล้ว แถบแดงที่หน้าเจ้าของหายเอง</p>`;
+      + `<p class="foot-note">พอยอดตรง แถบแดงที่หน้าเจ้าของหายเอง</p>`;
   }
 
   const accept = () => `<label class="field" for="note">เหตุผล</label><input id="note" type="text" maxlength="300" placeholder="เช่น เซลล์บอกค่าส่งขึ้น" autocomplete="off">`
@@ -138,22 +251,88 @@
     return `<h2 class="sh">ระบบคิดจาก</h2><div class="card"><div class="cmp sys"><span class="h"></span><span class="h">ลงรับ</span><span class="h">ทุน</span>`
       + got.map((r) => `<span>${esc(r.name)}</span><b>${nn(r.received)}</b><span>${r.cost == null ? "-" : nn(+r.cost)}</span>`).join("")
       + `</div><div class="kv"><span>รวม</span><b>${b2(sub)} บาท</b></div><div class="kv"><span>ค่าการตลาด ${nn(B.fee_pct)}%</span><b>${b2(sys - sub)} บาท</b></div>
+      ${got.some((r) => r.cost == null) ? `<p class="q" style="margin:6px 0 0">ทุน "-" = ยังไม่มีราคาทุนในระบบ</p>` : ""}
       <a class="btn sm" href="receive.html?d=${B.for_date}">แก้ใบรับ</a><button type="button" class="btn sm" id="fixPay">แก้ยอดที่จ่าย</button></div>`
       + step("!", "bad", "ยังต่างอยู่", "เทียบแล้วยังไม่ตรง<br>ถามเซลล์ CPF หรือยอมรับส่วนต่าง", accept());
   }
 
+  // ---- 0106 bind sheet: which shop product is this bill line ----
+  let bindT = null, bindPick = null;
+  function openBind(code) {
+    bindT = TODO().find((t) => t.kind === "code" && t.code === code); if (!bindT) return;
+    // the guess skips a product another line of this bill was already given
+    const cur = owner(code);
+    bindPick = cur?.id || (bindT.guess || []).find((id) => !TODO().some((t) => t.kind === "code" && t.code !== code && owner(t.code)?.id === id)) || null;
+    $("bindL").innerHTML = `<div class="bk-nm">${esc(bindT.bill_name || "-")}</div><div class="bk-meta"><span>รหัส ${esc(code)}</span><span>จำนวน ${nn(bindT.qty)}</span><span>รวม ${nn(bindT.amount)} บาท</span></div>`;
+    $("bindQ").value = ""; $("bindM").textContent = ""; $("bindM").className = "muted";
+    drawOpts(); bindSh.open();
+  }
+  function drawOpts() {
+    const qq = $("bindQ").value.trim().toLowerCase(), g = bindT.guess || [], inOrder = (id) => (B.rows || []).find((r) => r.product_id === id && +r.received > 0);
+    // no search: the guesses only (short, so the cost box stays in view) · none = what this order received · the rest by search
+    let list = qq ? PR.filter((p) => p.name.toLowerCase().includes(qq)) : g.length ? g.map((id) => PR.find((p) => p.id === id)).filter(Boolean) : PR.filter((p) => p.active && inOrder(p.id));
+    if (bindPick && !list.some((p) => p.id === bindPick)) { const p = PR.find((x) => x.id === bindPick); if (p) list = [p, ...list]; }
+    list = list.slice(0, 12);
+    $("bindO").innerHTML = list.length ? list.map((p) => { const r = inOrder(p.id);
+      return `<label class="chk ux-ndc"><input type="radio" name="bp" value="${esc(p.id)}" ${p.id === bindPick ? "checked" : ""}><span>${esc(p.name)}${r ? `<small>อยู่ในใบสั่งนี้ ${nn(r.received)} ${esc(UXM.unit(p.unit))}</small>` : ""}</span></label>`; }).join("")
+      : `<p class="muted" style="margin:4px">ไม่เจอสินค้าชื่อนี้</p>`;
+    $("bindW").textContent = bindPick && g.includes(bindPick) && !owner(bindT.code) ? "แอปเดาจากของที่ลงรับแต่ยังไม่เจอในใบ ดูให้ถูกก่อนกด" : "";
+    drawCost();
+  }
+  const newCost = () => +bindT.qty > 0 ? Math.round(+bindT.amount / +bindT.qty * 10000) / 10000 : null;
+  function drawCost() {
+    const p = PR.find((x) => x.id === bindPick), c = newCost();
+    $("bindOK").disabled = !p || !c;
+    $("bindOK").textContent = !p ? "เลือกสินค้าก่อน" : !c ? "อ่านจำนวนบนใบไม่ได้" : `ใช่ ${p.name} ทุน ${nn(c)} บาท`;
+    if (!p || !c) { $("bindC").hidden = true; return; }
+    const old = costOf(p), pct = old ? Math.round((c - old) / old * 100) : null, others = (p.cpf_codes || []).filter((x) => x !== bindT.code);
+    $("bindC").hidden = false;
+    $("bindC").innerHTML = `<div class="kv"><span>ทุนต่อ${esc(UXM.unit(p.unit))}</span><b>${old == null ? "" : `${nn(old)} → `}${nn(c)} บาท</b></div>`
+      + `<p>${pct ? `${pct > 0 ? "ขึ้น" : "ลง"} ${Math.abs(pct)}% ตามบนใบ ` : "ตามบนใบ "}ใช้ตั้งแต่ของถึง ${esc(UXS.thd(B.for_date))}</p>`
+      + (others.length ? `<p>รหัสเดิม ${others.map(esc).join(" ")} ยังใช้ได้</p>` : "");
+  }
+  $("bindO").addEventListener("change", (e) => { if (e.target.name === "bp") { bindPick = e.target.value; $("bindW").textContent = ""; drawCost(); } });
+  $("bindQ").addEventListener("input", drawOpts);
+  $("bindOK").onclick = async () => {
+    const p = PR.find((x) => x.id === bindPick), c = newCost(); if (!p || !c) return;
+    $("bindOK").disabled = true; $("bindM").className = "muted"; $("bindM").textContent = "กำลังบันทึก…";
+    const { error } = await supabase.rpc("bill_bind_code", { oid, p_code: bindT.code, pid: p.id, cost: c });
+    if (error) { $("bindOK").disabled = false; $("bindM").className = "err"; $("bindM").textContent = "บันทึกไม่ได้\n" + App.errText(error); return; }
+    bindSh.close(); UXM.toast(`${bindT.code} = ${p.name} แล้ว`); load();
+  };
+
+  async function redo() {
+    busy = true; draw();
+    const r = await App.fn("receive-notify", { order_id: oid, recheck: true }).catch((e) => ({ error: e }));
+    busy = false; rechecked = true;
+    if (r?.error) { await load(); $("msg").textContent = "อ่านใบใหม่ไม่ได้ ลองกดอีกครั้ง\n" + App.errText(r.error); return; }
+    if (r?.status === "ready") UXM.toast("อ่านใบใหม่ผ่านแล้ว");
+    load();
+  }
+
   function wire() {
     const msg = $("msg"), err = (e) => { msg.textContent = "บันทึกไม่ได้\n" + App.errText(e); };
-    if ($("pics")) $("pics").onclick = async () => {
+    const pics = async (e) => { e?.preventDefault?.();
       try { urls = urls || await Promise.all(B.photos.map((p) => Photo.url(supabase, p))); Photo.view(urls[0], urls); }
-      catch (e) { msg.textContent = "เปิดรูปไม่ขึ้น\n" + App.errText(e); }
-    };
-    app.querySelectorAll("[data-use]").forEach((b) => b.onclick = async () => {
-      const r = B.rows.find((x) => x.product_id === b.dataset.use); b.disabled = true;
-      const { error } = await supabase.rpc("bill_use_price", { oid, pid: r.product_id, cost: unitOf(r) });
-      if (error) { b.disabled = false; return err(error); }
-      UXM.toast(`ใช้ราคา ${r.name} ${nn(unitOf(r))} บาทแล้ว`); load();
+      catch (x) { msg.textContent = "เปิดรูปไม่ขึ้น\n" + App.errText(x); } };
+    if ($("pics")) $("pics").onclick = pics;
+    app.querySelectorAll("[data-pics]").forEach((a) => a.onclick = pics);
+    app.querySelectorAll("[data-bind]").forEach((b) => b.onclick = () => openBind(b.dataset.bind));
+    app.querySelectorAll("[data-reqty]").forEach((b) => b.onclick = () => { editQty = b.dataset.reqty; draw(); });
+    app.querySelectorAll("[data-qty]").forEach((b) => b.onclick = async () => {
+      const t = TODO().find((x) => x.kind === "qty" && x.code === b.dataset.qty), raw = +b.dataset.raw; if (!t) return;
+      app.querySelectorAll("[data-qty]").forEach((x) => { x.disabled = true; });
+      const { error } = await supabase.rpc("bill_pick_qty", { oid, p_code: t.code, p_qty: raw * t.pack_size, p_mult: t.pack_size });
+      if (error) { app.querySelectorAll("[data-qty]").forEach((x) => { x.disabled = false; }); return err(error); }
+      editQty = null; UXM.toast(`บนใบเขียน ${nn(raw)} ${packW(t)} จำไว้แล้ว`); load();
     });
+    if ($("redo")) $("redo").onclick = redo;
+    const usePrice = async (rs) => {
+      for (const r of rs) { const { error } = await supabase.rpc("bill_use_price", { oid, pid: r.product_id, cost: unitOf(r) }); if (error) return err(error); }
+      UXM.toast(rs.length > 1 ? `ใช้ราคาบนใบ ${rs.length} รายการแล้ว` : `ใช้ราคา ${rs[0].name} ${nn(unitOf(rs[0]))} บาทแล้ว`); load();
+    };
+    app.querySelectorAll("[data-use]").forEach((b) => b.onclick = () => { b.disabled = true; usePrice([B.rows.find((x) => x.product_id === b.dataset.use)]); });
+    app.querySelectorAll("[data-useall]").forEach((b) => b.onclick = () => { b.disabled = true; usePrice(pBadOf(B.rows || [])); });
     // step 3: the same pay_bill as owner.html · the slip already sent stays (no new post to the CPF group)
     if ($("fixPay")) $("fixPay").onclick = () => {
       payV.value = B.bill_total ?? B.paid ?? ""; payM.className = "muted"; payM.textContent = ""; $("paySlipBox").hidden = !!B.paid_slip;
