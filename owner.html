@@ -127,7 +127,7 @@ td+td{font-weight:600}
   const q = new URLSearchParams(location.search);
   let D = /^\d{4}-\d{2}-\d{2}$/.test(q.get("d") || "") && q.get("d") <= TODAY ? q.get("d") : TODAY;
   let TAB = { iss: "iss", month: MGR ? "day" : "mon", mon: MGR ? "day" : "mon" }[q.get("tab")] || "day";
-  let CHIP = "open";
+  let CHIP = "open", AUTOPAY = q.get("pay");
   const sync = () => {
     const p = new URLSearchParams();
     if (TAB !== "day") p.set("tab", TAB === "mon" ? "month" : TAB);
@@ -318,6 +318,8 @@ td+td{font-weight:600}
     $("out").querySelectorAll("[data-pay]").forEach((b) => b.onclick = () => { payO = ods.find((o) => o.id === b.dataset.pay) || null; if (!payO) return;
       $("payT").textContent = multi ? `จ่ายบิล CPF แล้ว (${oLbl(payO)})` : "จ่ายบิล CPF แล้ว";
       payV.value = billTotal(payO) ?? ""; payM.className = "muted"; payM.textContent = ""; paySh.open(); setTimeout(() => { payV.focus(); fitPos(); }, 60); });
+    // 0106: bill-check.html "จ่ายบิล X บาท" → ?pay=<order> opens this sheet once, the read total already in it
+    if (AUTOPAY) { const b = $("out").querySelector(`[data-pay="${CSS.escape(AUTOPAY)}"]`); AUTOPAY = null; b?.click(); }
     // 0092 (Mos 3 พ.ย.): no slip = no paid · pay_bill checks role + slip again · then pay-notify posts the slip to the CPF order group
     payOK.onclick = async () => { const a = +payV.value; if (!(a > 0 && a <= 100000)) { payM.className = "err"; payM.textContent = "ใส่ยอดเป็นตัวเลข 1 ถึง 100,000 บาท"; return; }
       if (!paySlip[0]) { payM.className = "err"; payM.textContent = "แนบรูปสลิปก่อน"; return; }
