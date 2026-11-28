@@ -103,14 +103,15 @@
   const paySh = UXD.sheet($("payS")), payV = $("payV"), payM = $("payM"), payOK = $("payOK"), paySlip = [];
   Photo.picker(supabase, $("payP"), { paths: paySlip, type: "payslip", name: "รูปสลิป", max: 1, status: $("payPS"), gallery: true });
   const bindSh = UXD.sheet($("bindS"));
-  let B = null, urls = null, PR = [], tried = false, rechecked = false, busy = false, editQty = null;
+  let B = null, urls = null, PR = [], PRERR = null, tried = false, rechecked = false, busy = false, editQty = null;
 
   async function load() {
     const [{ data, error }, pr] = await Promise.all([supabase.rpc("bill_check", { oid }),
-      supabase.from("products").select("id,name,unit,pack_size,buy_unit,cost_price,cpf_codes,active,kind,supplier").order("sort")]);
+      // product_admin (owner view, as settings.html): products itself hides cost_price + cpf_codes from the app role (29 Nov: empty sheet)
+      supabase.from("product_admin").select("id,name,unit,pack_size,buy_unit,cost_price,cpf_codes,active,kind,supplier").order("sort")]);
     if (error) return fail("เปิดบิลไม่ขึ้น\n" + App.errText(error));
     if (!data) return fail("ไม่พบบิลนี้\nกลับไปหน้าเจ้าของแล้วกดแถบแดงอีกครั้ง");
-    B = data; PR = (pr.data || []).filter((p) => p.kind === "cpf" || p.supplier === "cpf");
+    B = data; PRERR = pr.error || null; PR = (pr.data || []).filter((p) => p.kind === "cpf" || p.supplier === "cpf");
     // 0106: a read that failed before this page listed its lines (todo) → judge it once to get them (no model call)
     if (B.read_status === "failed" && B.todo == null && !tried) { tried = true; await App.fn("receive-notify", { order_id: oid, recheck: true }).catch(() => {}); return load(); }
     draw();
@@ -275,7 +276,8 @@
     list = list.slice(0, 12);
     $("bindO").innerHTML = list.length ? list.map((p) => { const r = inOrder(p.id);
       return `<label class="chk ux-ndc"><input type="radio" name="bp" value="${esc(p.id)}" ${p.id === bindPick ? "checked" : ""}><span>${esc(p.name)}${r ? `<small>อยู่ในใบสั่งนี้ ${nn(r.received)} ${esc(UXM.unit(p.unit))}</small>` : ""}</span></label>`; }).join("")
-      : `<p class="muted" style="margin:4px">ไม่เจอสินค้าชื่อนี้</p>`;
+      : PRERR ? `<p class="err" style="margin:4px;white-space:pre-line">เปิดรายการสินค้าไม่ขึ้น ปิดแล้วเปิดหน้านี้ใหม่\n${esc(App.errText(PRERR))}</p>`
+      : `<p class="muted" style="margin:4px">${qq ? "ไม่เจอสินค้าชื่อนี้" : "พิมพ์ชื่อสินค้าเพื่อค้น"}</p>`;
     $("bindW").textContent = bindPick && g.includes(bindPick) && !owner(bindT.code) ? "แอปเดาจากของที่ลงรับแต่ยังไม่เจอในใบ ดูให้ถูกก่อนกด" : "";
     drawCost();
   }
