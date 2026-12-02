@@ -304,10 +304,11 @@ a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
   const val = (i) => { const t = $(i).value.replace(/,/g, "").trim(); return t === "" ? null : +t; };
   function lmTotal() {
     const d = S.steps.deduct, gp = S.costs.gp, est = Math.round(+d.lineman_sales * +gp.lineman_gp / 100);
-    const typed = ["lm_gp", "lm_ads", "lm_fee"].some((i) => val(i) != null);
-    const t = typed ? (val("lm_gp") ?? 0) + (val("lm_ads") ?? 0) + (val("lm_fee") ?? 0) : est;
+    // 0114: a blank GP keeps the % estimate · ads and the withdrawal fee add on top (= month_costs)
+    const typed = val("lm_gp") != null;
+    const t = (val("lm_gp") ?? est) + (val("lm_ads") ?? 0) + (val("lm_fee") ?? 0);
     $("lm-t").textContent = num(t) + " บาท";
-    $("lm-p").textContent = (+d.lineman_sales ? (t / +d.lineman_sales * 100).toFixed(1) + "% ของยอดขาย" : "") + (typed ? "" : " แอปคิดเอง");
+    $("lm-p").textContent = (+d.lineman_sales ? (t / +d.lineman_sales * 100).toFixed(1) + "% ของยอดขาย" : "") + (typed ? "" : " GP แอปคิดเอง");
   }
   function openDeduct() {
     const d = S.steps.deduct, gp = S.costs.gp;
