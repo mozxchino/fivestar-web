@@ -103,6 +103,7 @@
     if (pos && r.pos_missing > 0) todo.push(`<span class="chip bad">ยังไม่มียอด WE POS ${r.pos_missing} วัน</span>`);
     if (!pos && (!r.has_inputs || apps === 0)) todo.push(`<button type="button" class="chip wait" id="t-in">ยังไม่กรอกยอดแอป ›</button>`);
     if (!typed && miss.length) todo.push(`<a class="chip wait" href="expense.html">ยังไม่ลง ${esc(miss.slice(0, 2).join(" "))}${miss.length > 2 ? ` อีก ${miss.length - 2} ตัว` : ""} ›</a>`);
+    if (ym() < now) todo.push(`<a class="chip" href="month-close.html?m=${ym()}">ปิดเดือน ${mname(ym())} ›</a>`); // 0112
     if (r.missing_cost.length) todo.push(`<a class="chip bad" href="settings.html?tab=prod&amp;f=nocost">ยังไม่ใส่ทุน ${r.missing_cost.length} ตัว ›</a>`);
     $("todo").hidden = !todo.length; $("todo").innerHTML = todo.length ? `<span class="lbl">ต้องทำ</span>` + todo.join("") : "";
     if ($("t-in")) $("t-in").onclick = editM;

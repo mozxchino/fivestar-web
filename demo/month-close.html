@@ -1,0 +1,350 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><script src="lib/demo.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ปิดเดือน (เจ้าของ)</title><meta name="theme-color" content="#C82128">
+<link rel="icon" type="image/png" href="img/logo-96.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="lib/ui.css?v=r1101"><link rel="stylesheet" href="lib/ux-data.css">
+
+
+<script src="lib/skeleton.js"></script><script src="lib/ux-staff.js"></script><script src="lib/ux-data.js?v=1105k"></script><script src="lib/ux-motion.js?v=1106m"></script>
+<style>
+/* 0112 หน้าปิดเดือน · Mos approved the canvas mock 3 Dec · orange text on the orange tint uses a darker ink (#9A4508, 5.6:1 · the shared token is 4.35:1 there) */
+:root { --mc-imp-ink: #9A4508; }
+#app { padding-bottom: 8px; }
+#bar[hidden], #closedBox[hidden], #stepsBox[hidden], #rc[hidden], #steps[hidden], #fold[hidden] { display: none; }
+.mc-lead { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 0; }
+.mc-lead h2 { margin: 0; font: 600 26px/1.25 var(--font-head); color: var(--color-foreground); text-wrap: balance; }
+.mc-lead p { margin: 4px 0 0; font-size: 15px; color: var(--color-ink-soft); }
+.mc-lead .sym { margin-top: 3px; }
+.mc-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 14px 0 24px; }
+.mc-seg i { height: 6px; border-radius: 3px; background: var(--sh-bar); box-sizing: border-box; }
+.mc-seg i.ok { background: var(--color-success); }
+.mc-seg i.imp { background: var(--p-important); }
+.mc-seg i.opt { background: transparent; border: 1.5px dashed var(--sh-bar); }
+.mc-hd { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; font: 600 17px/1.3 var(--font-head); color: var(--color-foreground); }
+.mc-hd span { font-size: 15px; font-weight: 500; color: var(--color-ink-soft); }
+.mc-hd span.ok { color: var(--color-success); }
+.mc-st { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 16px; border-top: 1px solid var(--color-border); }
+.mc-st:first-child { border-top: 0; }
+.mc-st .sym.important { color: var(--mc-imp-ink); }
+.mc-st h3 { margin: 3px 0 0; font: 500 17px/1.35 var(--font-head); color: var(--color-foreground); }
+.mc-st h3 b { font-weight: 500; color: var(--color-ink-soft); margin-right: 6px; }
+.mc-amt { margin: 3px 0 0; font: 500 17px/1.35 var(--font-head); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--color-foreground); }
+.mc-amt small { font: 400 13px var(--font-body); color: var(--color-ink-soft); margin-left: 2px; }
+.mc-amt.pend { color: var(--color-ink-soft); }
+.mc-amt.none { font: 400 14px/1.6 var(--font-body); color: var(--color-ink-soft); }
+.mc-d { grid-column: 2 / 4; margin: 0; font-size: 15px; color: var(--color-secondary); font-variant-numeric: tabular-nums; }
+.mc-d.imp { color: var(--mc-imp-ink); font-weight: 500; }
+.mc-d b { font-weight: 500; color: var(--color-success); margin-right: 6px; }
+.mc-who { grid-column: 2 / 4; display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 13px; color: var(--color-ink-soft); }
+.mc-who svg { width: 14px; height: 14px; flex: none; }
+.mc-act { grid-column: 2 / 4; margin-top: 8px; display: flex; }
+.mc-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--tint-primary); color: var(--color-primary-dark); font: 500 16px var(--font-head); text-decoration: none; }
+.mc-go.grey { background: var(--color-fill); color: var(--color-foreground); }
+.mc-go:active { background: var(--tint-primary-pressed); }
+.mc-go.grey:active { background: var(--color-fill-pressed); }
+.mc-rc { position: relative; background: var(--color-card); border-radius: 14px 14px 0 0; padding: 20px 20px 24px; margin: 24px 0 12px; }
+.mc-rc::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 12px;
+  background: linear-gradient(-45deg, var(--color-background) 6px, transparent 0) 0 0 / 12px 12px, linear-gradient(45deg, var(--color-background) 6px, var(--color-card) 0) 0 0 / 12px 12px; }
+.mc-rc header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mc-rc h2 { margin: 0; font: 600 19px/1.3 var(--font-head); color: var(--color-foreground); }
+.mc-rc .pp.important { color: var(--mc-imp-ink); }
+.mc-src { margin: 4px 0 0; font-size: 13px; color: var(--color-ink-soft); }
+.mc-miss { margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--tint-important); color: var(--mc-imp-ink); font-size: 14px; font-weight: 500; }
+.mc-warn { margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--tint-destructive); color: var(--color-destructive); font-size: 14px; font-weight: 500; }
+.mc-rc dl { margin: 10px 0 0; }
+.mc-r { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; color: var(--color-foreground); text-decoration: none; }
+.mc-r dt { font-size: 16px; }
+.mc-r dt small { display: block; font-size: 13px; color: var(--color-ink-soft); }
+.mc-r dd { margin: 0; font: 500 17px var(--font-head); white-space: nowrap; font-variant-numeric: tabular-nums; }
+a.mc-r { min-height: 44px; }
+a.mc-r dd { display: flex; align-items: center; gap: 4px; }
+a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
+.mc-r.sub { border-top: 1px dashed var(--sh-bar); margin-top: 6px; padding-top: 12px; }
+.mc-r.sub dt, .mc-r.sub dd { font-weight: 500; }
+.mc-r.net { border-top: 2px solid var(--color-foreground); margin-top: 8px; padding-top: 12px; }
+.mc-r.net dt { font: 600 19px var(--font-head); }
+.mc-r.net dt small { font: 500 13px var(--font-body); color: var(--mc-imp-ink); }
+.mc-r.net dd { font-size: 32px; font-weight: 600; line-height: 1.1; }
+.mc-pos { color: var(--color-success); } .mc-neg { color: var(--color-destructive); } .mc-pend { color: var(--color-ink-soft); }
+.mc-bank { margin: 12px 0 0; display: flex; justify-content: space-between; font-size: 15px; color: var(--color-secondary); }
+.mc-bank b { font: 500 16px var(--font-head); color: var(--color-foreground); font-variant-numeric: tabular-nums; }
+.mc-res { margin: 10px 0 0; font: 600 20px/1.3 var(--font-head); font-variant-numeric: tabular-nums; }
+.mc-nw { white-space: nowrap; }
+.mc-lead p.mc-res.mc-neg { color: var(--color-destructive); } .mc-lead p.mc-res.mc-pos { color: var(--color-success); } .mc-lead p.mc-res.mc-pend { color: var(--color-secondary); }
+#stepsBox details.fold { margin-top: 12px; }
+#stepsBox details.fold > .gl { margin-top: 8px; }
+.mc-errbox { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.mc-bar-note { margin: 0 0 8px; text-align: center; font-size: 14px; color: var(--color-ink-soft); }
+#reopen { width: 100%; min-height: 48px; border: 1.5px solid var(--sh-bar); border-radius: 14px; background: var(--color-card); color: var(--color-foreground); font: 500 16px var(--font-head); margin-top: 8px; }
+#reopen + p { margin: 8px 0 0; text-align: center; font-size: 14px; color: var(--color-ink-soft); }
+.mc-f { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-top: 1px solid var(--color-border); }
+.mc-f label { font-size: 16px; color: var(--color-foreground); }
+.mc-f label small { display: block; font-size: 13px; color: var(--color-ink-soft); }
+.mc-f .in { width: 150px; flex: none; }
+.mc-f .in > input { text-align: right; }
+.mc-gh { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 6px; font: 600 17px var(--font-head); color: var(--color-foreground); }
+.mc-gh span { font: 400 14px var(--font-body); color: var(--color-ink-soft); }
+.mc-tot { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 2px solid var(--color-foreground); font-size: 15px; }
+.mc-tot b { font: 600 20px var(--font-head); font-variant-numeric: tabular-nums; }
+.mc-tot small { font-size: 14px; color: var(--color-ink-soft); margin-left: 6px; }
+</style></head><body ontouchstart="">
+<header class="topbar"><a class="back" href="costs.html" aria-label="กลับหน้าต้นทุน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><img class="logo" src="img/logo-96.png" alt="" width="44" height="44"><div><h1>ปิดเดือน</h1><div class="sub">สาขาอ่อนนุช 44 จุด 3</div></div></header>
+<p id="blocked" class="err" hidden></p>
+<div class="sk"><span class="vh">กำลังเปิด…</span><div class="monthnav"><i class="sk-b" style="--w:48px;--h:48px;--r:50%;margin:0"></i><i class="sk-b" style="--w:30%;--h:22px;margin:0 auto"></i><i class="sk-b" style="--w:48px;--h:48px;--r:50%;margin:0"></i></div><i class="sk-b" style="--w:70%;--h:30px;--gap:16px"></i><i class="sk-b" style="--w:50%;--h:16px;--gap:8px"></i><div class="sk-row" style="min-height:72px"><i class="sk-b" style="--w:100%;--h:52px"></i></div><div class="sk-row" style="min-height:72px"><i class="sk-b" style="--w:100%;--h:52px"></i></div><div class="sk-row" style="min-height:72px"><i class="sk-b" style="--w:100%;--h:52px"></i></div></div>
+<div id="app" class="ld" hidden>
+  <div class="monthnav"><button type="button" id="mp" aria-label="เดือนก่อน">‹</button><div class="m" id="ml" aria-live="polite"></div><button type="button" id="mn" aria-label="เดือนถัดไป">›</button></div>
+  <section id="lead"></section>
+  <section id="stepsBox"><h2 class="mc-hd">ไล่ทีละขั้น <span id="cnt"></span></h2><div id="steps" class="gl"></div><details class="fold" id="fold"><summary><span id="finN"></span><span class="chip">เปิดดู</span></summary><div id="fin" class="gl"></div></details></section>
+  <section id="rc" class="mc-rc"></section>
+  <div id="closedBox" hidden><button type="button" id="reopen">เปิดเดือนนี้ใหม่เพื่อแก้</button><p>แอปถามยืนยันก่อน เปิดแล้วต้องกดปิดอีกครั้ง</p></div>
+  <div class="sticky" id="bar"><p class="mc-bar-note" id="barNote"></p><button class="btn primary" id="cta" type="button"></button><p id="cmsg" class="err" hidden></p></div>
+</div>
+<dialog id="ds" class="bsheet" aria-labelledby="dsh"><div class="body"><div class="grab"></div>
+  <div class="hd"><b id="dsh">ยอดที่แอปหัก</b><button class="x" type="button" aria-label="ปิด" autofocus>✕</button></div>
+  <p class="meta" style="margin:2px 0 0">ดูจากหน้าสรุปรายเดือนในแอปร้านของแต่ละเจ้า</p>
+  <div id="g-lm"><div class="mc-gh">LINE MAN <span id="lm-s"></span></div>
+    <div class="mc-f"><label for="lm_gp">ค่า GP<small id="lm-h"></small></label><span class="in"><input type="text" inputmode="decimal" autocomplete="off" id="lm_gp"><span class="sfx">บาท</span></span></div>
+    <div class="mc-f"><label for="lm_ads"><span id="ads-l">ค่าโฆษณา</span><small id="ads-h" hidden></small></label><span class="in"><input type="text" inputmode="decimal" autocomplete="off" id="lm_ads"><span class="sfx">บาท</span></span></div>
+    <div class="mc-f"><label for="lm_fee">ค่าถอนเงิน</label><span class="in"><input type="text" inputmode="decimal" autocomplete="off" id="lm_fee"><span class="sfx">บาท</span></span></div>
+    <div class="mc-tot"><span>หักรวม<small id="lm-p"></small></span><b id="lm-t"></b></div></div>
+  <div id="g-sh"><div class="mc-gh">Shopee <span id="sh-s"></span></div>
+    <div class="mc-f"><label for="sh">หักรวม<small id="sh-h"></small></label><span class="in"><input type="text" inputmode="decimal" autocomplete="off" id="sh"><span class="sfx">บาท</span></span></div></div>
+  <p class="muted" style="margin-top:12px">ไม่กรอก = แอปคิดจาก % ในตั้งค่า</p></div>
+  <div class="foot"><button class="btn primary" id="dsave" type="button">บันทึกยอดหัก</button><p id="dmsg" class="err" hidden></p></div></dialog>
+<dialog id="bs" class="bsheet" aria-labelledby="bsh"><div class="body"><div class="grab"></div>
+  <div class="hd"><b id="bsh">เงินในบัญชีสิ้นเดือน</b><button class="x" type="button" aria-label="ปิด" autofocus>✕</button></div>
+  <p class="meta" style="margin:2px 0 0">ยอดในแอปธนาคาร ณ วันสุดท้ายของเดือน</p>
+  <div class="mc-f"><label for="bank">เงินในบัญชี</label><span class="in"><input type="number" inputmode="decimal" id="bank"><span class="sfx">บาท</span></span></div></div>
+  <div class="foot"><button class="btn primary" id="bsave" type="button">บันทึกเงินในบัญชี</button><p id="bmsg" class="err" hidden></p></div></dialog>
+<dialog id="rs" class="bsheet" aria-labelledby="rsh"><div class="body"><div class="grab"></div>
+  <div class="hd"><b id="rsh">เปิดเดือนนี้ใหม่ไหม</b><button class="x" type="button" aria-label="ปิด" autofocus>✕</button></div>
+  <p class="meta" style="margin:2px 0 0">ใบสรุปที่ปิดไว้จะหายไป</p>
+  <p class="meta" style="margin:2px 0 0">แก้เสร็จแล้วต้องกดปิดเดือนอีกครั้ง</p></div>
+  <div class="foot"><button class="btn primary" id="rgo" type="button">เปิดเดือนนี้ใหม่</button><button class="btn" type="button" data-close style="margin-top:8px">ไม่เปิด</button><p id="rmsg" class="err" hidden></p></div></dialog>
+<script>
+(async () => {
+  const $ = (i) => document.getElementById(i);
+  const { supabase, me } = await App.ready();
+  if (UXS.only(me, ["owner"], "หน้านี้สำหรับเจ้าของ", "ปิดเดือนดูได้เฉพาะเจ้าของ", "index.html", "กลับหน้าหลัก")) return;
+  $("app").hidden = false;
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const num = (n) => Math.round(Math.abs(+n || 0)).toLocaleString("th-TH");
+  const money = (n) => (+n < -0.5 ? "−" : "") + num(n);           // 1,234 · −1,234 (true minus sign)
+  const minus = (n) => (Math.abs(+n) < 0.5 ? "" : "−") + num(n);   // a cost line
+  const signed = (n) => (+n < -0.5 ? "−" : +n > 0.5 ? "+" : "") + num(n);
+  const tone = (n) => +n < -0.5 ? "mc-neg" : "mc-pos";
+  const CAT = { gas: "แก๊ส", supply: "ของใช้", raw: "วัตถุดิบ", fee: "ค่าธรรมเนียม", other: "ซ่อม/อื่นๆ" }; // = expense.html (fixed has its own line)
+  const I = {
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    imp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5v4.5M12 16.5v.5"/><path d="M10.3 3.9L2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+    opt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>',
+    me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  };
+  const now = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
+  const FIRST = "2026-11"; // the shop's books start in Nov 2026 (= costs.html)
+  const prevOf = (v) => { const [y, m] = v.split("-").map(Number); return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7); };
+  const qm = new URLSearchParams(location.search).get("m");
+  let cur = /^\d{4}-\d{2}$/.test(qm || "") && qm <= now && qm >= FIRST ? qm : (prevOf(now) >= FIRST ? prevOf(now) : FIRST);
+  const mname = (v) => new Date(v + "-01T00:00:00Z").toLocaleDateString("th-TH", { month: "short", year: "2-digit", timeZone: "UTC" });
+  const dname = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("th-TH", { day: "numeric", month: "short", timeZone: "UTC" });
+  const nextStart = (v) => { const [y, m] = v.split("-").map(Number); return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10); };
+  const shift = (d) => { const [y, m] = cur.split("-").map(Number); cur = new Date(Date.UTC(y, m - 1 + d, 1)).toISOString().slice(0, 7); history.replaceState(null, "", "?m=" + cur); load(); };
+  $("mp").onclick = () => shift(-1); $("mn").onclick = () => shift(1);
+  const dsheet = UXD.sheet($("ds")), bsheet = UXD.sheet($("bs")), rsheet = UXD.sheet($("rs"));
+  let S = null; // last month_close_status
+
+  // one step row · a = { n, title, state: ok|imp|opt, amt, amtCls, lines: [[text, cls]], who: [icon, text], act: [label, href|fn, grey] }
+  const row = (a) => `<article class="mc-st"><div class="sym ${a.state === "ok" ? "fin" : a.state === "imp" ? "important" : ""}">${a.state === "ok" ? I.ok : a.state === "imp" ? I.imp : I.opt}</div>`
+    + `<h3><b>${a.n}</b>${a.title}</h3><p class="mc-amt ${a.amtCls || ""}">${a.amt}</p>`
+    + a.lines.map(([t, c], i) => `<p class="mc-d ${c || ""}">${i === 0 && a.state === "ok" ? "<b>เสร็จ</b>" : ""}${t}</p>`).join("")
+    + `<p class="mc-who">${I[a.who[0]]}${a.state === "ok" && a.who[0] === "me" ? "เจ้าของทำ" : a.who[1]}</p>`
+    + (a.act ? `<div class="mc-act">${a.act[1].includes(".html") ? `<a class="mc-go${a.act[2] ? " grey" : ""}" href="${a.act[1]}">${a.act[0]}</a>` : `<button type="button" class="mc-go${a.act[2] ? " grey" : ""}" data-s="${a.n}">${a.act[0]}</button>`}</div>` : "")
+    + `</article>`;
+  const baht = (n) => `${n}<small>บาท</small>`;
+  const nw = (names) => names.map((n) => `<span class="mc-nw">${esc(n)}</span>`).join(" "); // a Thai name never breaks mid-word
+
+  function steps(v, closed) {
+    const s = v.steps, c = v.costs, out = [];
+    // 1 WE POS
+    out.push({ n: 1, title: "ยอดขาย WE POS", state: s.pos.ok ? "ok" : "imp", amt: baht(num(c.revenue)),
+      lines: s.pos.ok ? [[`ครบ ${s.pos.days} วันที่เปิดร้าน`]] : [[s.pos.days ? `ยังไม่มียอด ${s.pos.missing} วัน` : "ยังไม่มียอด WE POS", "imp"], ["ยอดมาเองจากอีเมล WE POS ทุกเช้า"]],
+      who: ["auto", "แอปเช็กเอง"] });
+    // 2 CPF bills
+    const cpf = (+c.cpf_cost || 0) + (+c.cpf_consumable_cost || 0) + (+c.cpf_fee || 0), gaps = s.cpf.gaps || [];
+    out.push({ n: 2, title: "บิล CPF", state: s.cpf.ok ? "ok" : "imp", amt: baht(num(cpf)),
+      lines: s.cpf.ok ? [[`จ่ายครบ ${s.cpf.bills} ใบ ตรงกับของที่รับ`]]
+        : [...(s.cpf.bills ? [] : [["ยังไม่มีบิล CPF เดือนนี้", "imp"]]), ...(s.cpf.unpaid ? [[`ยังไม่จ่าย ${s.cpf.unpaid} ใบ`, "imp"]] : []), ...(gaps.length ? [[`บิลไม่ตรง ${gaps.length} ใบ`, "imp"]] : [])],
+      who: ["auto", "แอปเช็กเอง"],
+      act: closed ? null : gaps.length ? ["ไปเทียบบิล", "bill-check.html?order=" + encodeURIComponent(gaps[0].order_id)] : s.cpf.unpaid ? ["ไปจ่ายบิล", "owner.html"] : null });
+    // 3 deposits
+    const bad = s.deposit.bad || [];
+    out.push({ n: 3, title: "เงินฝาก", state: s.deposit.ok ? "ok" : "imp", amt: baht(num(s.deposit.amount)),
+      lines: s.deposit.ok ? [[`ฝากครบ ${s.deposit.days} วัน ตรงกับเงินที่เอาออก`]]
+        : s.deposit.days ? [[`ยังไม่ตรง ${bad.length} วัน`, "imp"], [bad.slice(0, 4).map((b) => dname(b.date)).join(" ") + (bad.length > 4 ? ` และอีก ${bad.length - 4} วัน` : "")]] : [["ยังไม่มีวันปิดร้านเดือนนี้", "imp"]],
+      who: ["auto", "แอปเทียบเอง"], act: closed || !bad.length ? null : ["ไปดูเงินฝาก", "deposit.html?d=" + bad[0].date] });
+    // 4 fixed expenses
+    const paid = s.fixed.paid || [], miss = s.fixed.missing || [], fx = paid.reduce((a, p) => a + (+p.amount || 0), 0);
+    out.push({ n: 4, title: "รายจ่ายประจำ", state: s.fixed.ok ? "ok" : "imp", amt: baht(num(fx)),
+      lines: s.fixed.ok ? [[`ลงครบ ${paid.length} รายการ`]] : [...(paid.length ? [["ลงแล้ว " + nw([...new Set(paid.map((p) => p.name))])]] : []), ["ยังขาด " + nw(miss), "imp"]],
+      who: ["me", "ต้องลงเอง"], act: closed || s.fixed.ok ? null : ["ไปลงรายจ่าย", "expense.html"] });
+    // 5 delivery apps' real deductions
+    const d = s.deduct, real = c.deduct_real || {}, lmT = (+d.lineman_gp || 0) + (+d.lineman_ads || 0) + (+d.lineman_fee || 0);
+    const parts = [];
+    if (+d.lineman_sales) parts.push(`LINE MAN ${real.lineman ? num(lmT) + " บาท" : "ยังไม่กรอก"}`);
+    if (+d.shopee_sales) parts.push(`Shopee ${real.shopee ? num(d.shopee) + " บาท" : "ยังไม่กรอก"}`);
+    out.push({ n: 5, title: "แอปเดลิเวอรีหัก", state: d.ok ? "ok" : "imp", amt: baht(num(c.gp_cost)), amtCls: d.ok ? "" : "pend",
+      lines: d.ok ? (parts.length ? parts.map((p) => [p]) : [["เดือนนี้ไม่มียอดจากแอป"]]) : [["ยังไม่กรอกยอดจริง", "imp"], ["ตอนนี้แอปคิดจาก % ในตั้งค่า"]],
+      who: ["me", "ต้องกรอกจากแอป LINE MAN และ Shopee"],
+      act: closed || !(+d.lineman_sales || +d.shopee_sales) ? null : d.ok ? ["แก้ยอดหัก", "ds", true] : ["กรอกยอดที่แอปหัก", "ds"] });
+    // 6 stock in the shop
+    const st = s.stock, gain = (+st.close || 0) - (+st.open || 0);
+    out.push({ n: 6, title: "ของในร้าน", state: st.ok ? "ok" : "imp", amt: st.ok ? baht(signed(gain)) : "",
+      lines: st.ok ? [[`ต้นเดือน ${num(st.open)} บาท`], [`ปลายเดือน ${num(st.close)} บาท`]] : [["ยังไม่มีใบนับของเดือนนี้", "imp"]],
+      who: ["auto", st.ok ? `แอปคิดจากใบนับ ${dname(st.first)} กับ ${dname(st.last)}` : "แอปคิดจากใบนับตอนปิดร้าน"] });
+    // 7 bank balance (optional)
+    out.push({ n: 7, title: "เงินในบัญชีสิ้นเดือน", state: s.bank.ok ? "ok" : "opt", amt: s.bank.ok ? baht(money(s.bank.amount)) : "ยังไม่กรอก", amtCls: s.bank.ok ? "" : "none",
+      lines: s.bank.ok ? [["ยอดสิ้นเดือน"]] : [["ไม่บังคับ ใส่ไว้ดูเงินเหลือจริง"]], who: ["me", "กรอกเองถ้าอยากดู"],
+      act: closed ? null : s.bank.ok ? ["แก้เงินในบัญชี", "bs", true] : ["กรอกเงินในบัญชี", "bs", true] });
+    return out;
+  }
+
+  // every line rounded to the baht first, then the totals from the rounded lines (the screen always adds up)
+  function totals(v) {
+    const c = v.costs, s = v.steps, ex = c.expenses || {}, pay = c.pay || {}, R = Math.round;
+    const t = { rev: R(+c.revenue || 0), gp: R(+c.gp_cost || 0), cpf: R((+c.cpf_cost || 0) + (+c.cpf_consumable_cost || 0) + (+c.cpf_fee || 0)),
+      pay: R((+pay.salary || 0) + (+pay.ot || 0) + (+pay.bonus || 0)), fixed: R(+ex.fixed || 0), gain: s.stock.ok ? R((+s.stock.close || 0) - (+s.stock.open || 0)) : 0 };
+    t.other = R(+c.expense_total || 0) - t.fixed;
+    t.net = t.rev - t.gp - t.cpf - t.pay - t.fixed - t.other; t.real = t.net + t.gain;
+    return t;
+  }
+  function receipt(v, closed, liveReal) {
+    const c = v.costs, s = v.steps, ex = c.expenses || {}, pay = c.pay || {}, t = totals(v);
+    const cpf = t.cpf, fixed = t.fixed, other = t.other, payT = t.pay;
+    const real = c.deduct_real || {}, allReal = (!+s.deduct.lineman_sales || real.lineman) && (!+s.deduct.shopee_sales || real.shopee);
+    const gain = t.gain, done = closed || v.ready;
+    const otherK = Object.keys(CAT).filter((k) => +ex[k]).map((k) => CAT[k]).join(" ");
+    const fixK = [...new Set((s.fixed.paid || []).map((p) => p.name))];
+    const r = (k, sm, val, cls = "") => `<div class="mc-r ${cls}"><dt>${k}${sm ? `<small>${sm}</small>` : ""}</dt><dd>${val}</dd></div>`;
+    const miss = s.fixed.missing || [];
+    $("rc").innerHTML = `<header><h2>กำไรเดือน ${mname(v.ym)}</h2>${closed ? `<span class="pp fin">ล็อกแล้ว</span>` : done ? `<span class="pp fin">ครบทุกบรรทัด</span>` : `<span class="pp important">ยังไม่ครบ</span>`}</header>`
+      + `<p class="mc-src">หน่วยเป็นบาท ${closed ? "ตัวเลขนี้ไม่เปลี่ยนแล้ว" : "ตัวเลขเปลี่ยนได้จนกว่าจะปิดเดือน"}</p>`
+      + (closed && liveReal != null && Math.abs(liveReal - v.real) >= 1 ? `<p class="mc-warn">ตัวเลขตอนนี้ต่างจากตอนปิด ${signed(liveReal - v.real)} บาท มีคนแก้ข้อมูลเดือนนี้หลังปิด</p>` : "")
+      + (!closed && miss.length ? `<p class="mc-miss">ยังไม่รวม ${nw(miss)}</p>` : "")
+      + `<dl>` + r("ยอดขาย", c.sales_source === "wepos" ? `WE POS ${c.pos_days} วัน` : "ยอดที่กรอกเอง", num(c.revenue))
+      + r("แอปเดลิเวอรีหัก", allReal ? "" : "คิดจาก % ยังไม่ใช่ยอดจริง", minus(c.gp_cost))
+      + r("ของ CPF", `รวมค่าการตลาด ${c.cpf_fee_pct ?? 1.5}%`, minus(cpf))
+      + r("เงินเดือนพนักงาน", +pay.ot || +pay.bonus ? "รวมโอทีและโบนัส" : "", minus(payT))
+      + (fixed ? r("รายจ่ายประจำ", nw(fixK), minus(fixed)) : "")
+      + (other ? `<a class="mc-r" href="expense.html"><dt>รายจ่ายอื่น<small>${esc(otherK)}</small></dt><dd>${minus(other)}${I.chev}</dd></a>` : "")
+      + r("กำไรก่อนนับของในร้าน", "", `<span class="${tone(t.net)}">${money(t.net)}</span>`, "sub")
+      + (s.stock.ok ? r(gain < 0 ? "ของในร้านลดลง" : "ของในร้านเพิ่มขึ้น", "", signed(gain)) : "")
+      + `<div class="mc-r net"><dt>${resLabel(t.real, done)}${done ? "" : "<small>ยังไม่ครบทุกบรรทัด</small>"}</dt><dd class="${done ? tone(t.real) : "mc-pend"}">${done && t.real < 0 ? num(t.real) : signed(t.real)}</dd></div></dl>`
+      + (s.bank.ok ? `<p class="mc-bank"><span>เงินในบัญชีสิ้นเดือน</span><b>${money(s.bank.amount)} บาท</b></p>` : "");
+  }
+
+  const resLabel = (n, done) => !done ? "กำไรตอนนี้" : n < -0.5 ? "ขาดทุนจริง" : "กำไรจริง";
+  async function load() {
+    const [y, m] = cur.split("-").map(Number);
+    $("ml").textContent = mname(cur); $("mn").disabled = cur >= now; $("mp").disabled = cur <= FIRST;
+    const { data: r, error } = await supabase.rpc("month_close_status", { y, m });
+    const fail = !!error; ["stepsBox", "rc", "bar"].forEach((i) => $(i).hidden = fail); $("closedBox").hidden = true;
+    if (fail) { $("lead").innerHTML = `<p class="err">เปิดไม่ขึ้น: ${esc(App.errText(error))}</p><div class="mc-errbox"><button type="button" class="btn" id="rl">โหลดใหม่</button><a class="btn" href="issue.html">แจ้งปัญหา</a></div>`; $("rl").onclick = () => location.reload(); return; }
+    S = r;
+    const closed = !!r.closed, v = closed ? r.closed.snapshot : r, list = steps(v, closed);
+    const need = list.filter((a) => a.n <= 6 && a.state !== "ok");
+    // lead
+    let h, p, sym = "";
+    if (closed) { sym = `<div class="sym fin">${I.lock}</div>`; h = `ปิดเดือน ${mname(cur)} แล้ว`; p = "ปิดเมื่อ " + new Date(r.closed.at).toLocaleString("th-TH", { day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" }) + " น."; }
+    else if (r.ready) { h = "ครบแล้ว ปิดเดือนได้"; p = "เช็กใบสรุปด้านล่างก่อนกดปิด"; }
+    else if (!r.month_over) { h = "เดือนนี้ยังไม่จบ"; p = `ปิดได้ตั้งแต่ ${dname(nextStart(cur))}` + (need.length ? ` ตอนนี้ค้าง ${need.length} ขั้น` : ""); }
+    else { h = `เหลือ ${need.length} ขั้นก่อนปิดเดือน`; p = need.map((a) => a.title).join(" "); }
+    const t = totals(v), done = closed || r.ready;
+    $("lead").innerHTML = `<div class="mc-lead">${sym}<div><h2>${h}</h2><p>${esc(p)}</p><p class="mc-res ${done ? tone(t.real) : "mc-pend"}">${resLabel(t.real, done)} ${done && t.real < 0 ? num(t.real) : signed(t.real)} บาท</p></div></div>`
+      + `<div class="mc-seg" aria-hidden="true">${list.map((a) => `<i class="${a.state === "ok" ? "ok" : a.state === "imp" ? "imp" : "opt"}"></i>`).join("")}</div>`;
+    const okN = list.filter((a) => a.state === "ok").length;
+    $("cnt").className = okN === 7 ? "ok" : ""; $("cnt").textContent = okN === 7 ? "ครบ 7 ขั้น" : `เสร็จ ${okN} จาก 7`;
+    const first = closed ? null : need.find((a) => a.act);
+    const open = list.filter((a) => a.state !== "ok").map((a) => a === first ? { ...a, act: null } : a), fin = list.filter((a) => a.state === "ok");
+    $("steps").hidden = !open.length;
+    $("steps").innerHTML = open.map(row).join("");
+    $("fold").hidden = !fin.length; $("finN").textContent = `เสร็จแล้ว ${fin.length} ขั้น`; $("fin").innerHTML = fin.map(row).join("");
+    $("stepsBox").querySelectorAll("[data-s]").forEach((b) => b.onclick = () => (b.dataset.s === "5" ? openDeduct : openBank)());
+    receipt(v, closed, closed ? r.real : null);
+    // bottom
+    $("closedBox").hidden = !closed; $("bar").hidden = closed; $("cmsg").hidden = true;
+    if (closed) return;
+    if (r.ready) { $("barNote").textContent = "ปิดแล้วล็อกตัวเลขเดือนนี้ แก้ได้ถ้าเปิดใหม่"; $("cta").textContent = "ปิดเดือน " + mname(cur); $("cta").disabled = false; $("cta").onclick = closeMonth; }
+    else if (first) {
+      $("barNote").textContent = r.month_over ? "ปิดเดือนได้เมื่อครบขั้น 1 ถึง 6" : `ปิดได้ตั้งแต่ ${dname(nextStart(cur))}`;
+      $("cta").textContent = first.act[0]; $("cta").disabled = false;
+      $("cta").onclick = first.act[1].includes(".html") ?() => { location.href = first.act[1]; } : first.act[1] === "ds" ? openDeduct : openBank;
+    } else { $("barNote").textContent = need.length ? "รอแอปเช็กเอง" : `ปิดได้ตั้งแต่ ${dname(nextStart(cur))}`; $("cta").textContent = "ยังปิดเดือนไม่ได้"; $("cta").disabled = true; $("cta").onclick = null; }
+  }
+
+  // ---- sheet: what each delivery app really took
+  const IDS = ["lm_gp", "lm_ads", "lm_fee", "sh"];
+  const val = (i) => { const t = $(i).value.replace(/,/g, "").trim(); return t === "" ? null : +t; };
+  function lmTotal() {
+    const d = S.steps.deduct, gp = S.costs.gp, est = Math.round(+d.lineman_sales * +gp.lineman_gp / 100);
+    const typed = ["lm_gp", "lm_ads", "lm_fee"].some((i) => val(i) != null);
+    const t = typed ? (val("lm_gp") ?? 0) + (val("lm_ads") ?? 0) + (val("lm_fee") ?? 0) : est;
+    $("lm-t").textContent = num(t) + " บาท";
+    $("lm-p").textContent = (+d.lineman_sales ? (t / +d.lineman_sales * 100).toFixed(1) + "% ของยอดขาย" : "") + (typed ? "" : " แอปคิดเอง");
+  }
+  function openDeduct() {
+    const d = S.steps.deduct, gp = S.costs.gp;
+    $("dsh").textContent = "ยอดที่แอปหัก " + mname(cur);
+    $("g-lm").hidden = !+d.lineman_sales; $("g-sh").hidden = !+d.shopee_sales;
+    $("lm-s").textContent = `ขายได้ ${num(d.lineman_sales)} บาท`; $("sh-s").textContent = `ขายได้ ${num(d.shopee_sales)} บาท`;
+    $("lm-h").textContent = `ว่างไว้ แอปคิด ${gp.lineman_gp}% = ${num(+d.lineman_sales * +gp.lineman_gp / 100)} บาท`;
+    $("sh-h").textContent = `ว่างไว้ แอปคิด ${gp.shopee_gp}% = ${num(+d.shopee_sales * +gp.shopee_gp / 100)} บาท`;
+    $("lm_gp").value = d.lineman_gp ?? ""; $("lm_ads").value = d.lineman_ads ?? ""; $("lm_fee").value = d.lineman_fee ?? ""; $("sh").value = d.shopee ?? "";
+    // ads already typed as an expense (Nov 2026): say so, so nobody counts them twice
+    $("ads-h").hidden = !+d.ads_in_expenses; $("ads-h").textContent = `ลงในหน้ารายจ่ายแล้ว ${num(d.ads_in_expenses)} บาท`;
+    $("ads-l").textContent = +d.ads_in_expenses ? "ค่าโฆษณาที่ยังไม่ลง" : "ค่าโฆษณา";
+    $("dmsg").hidden = true; lmTotal(); dsheet.open();
+  }
+  ["lm_gp", "lm_ads", "lm_fee"].forEach((i) => $(i).addEventListener("input", lmTotal));
+  $("dsave").onclick = async () => {
+    const bad = IDS.find((i) => val(i) != null && !(val(i) >= 0));
+    if (bad) { $("dmsg").hidden = false; $("dmsg").textContent = "ใส่เป็นตัวเลขไม่ติดลบ"; UXM.shake($(bad)); $(bad).focus(); return; }
+    $("dsave").disabled = true;
+    const { error } = await supabase.rpc("month_deduct_save", { p_ym: cur, lm_gp: val("lm_gp"), lm_ads: val("lm_ads"), lm_fee: val("lm_fee"), shopee: val("sh") });
+    $("dsave").disabled = false;
+    if (error) { $("dmsg").hidden = false; $("dmsg").textContent = "บันทึกไม่ได้: " + App.errText(error); return; }
+    dsheet.close(); UXM.toast("บันทึกยอดหักแล้ว ✓"); await load();
+  };
+  // ---- sheet: bank balance
+  function openBank() { $("bank").value = S.steps.bank.amount ?? ""; $("bmsg").hidden = true; bsheet.open(); }
+  $("bsave").onclick = async () => {
+    const t = $("bank").value.trim();
+    if (t === "" || !isFinite(+t)) { $("bmsg").hidden = false; $("bmsg").textContent = "ใส่ยอดเงินเป็นตัวเลข"; UXM.shake($("bank")); $("bank").focus(); return; }
+    $("bsave").disabled = true;
+    const { error } = await supabase.rpc("month_bank_save", { p_ym: cur, amt: +t });
+    $("bsave").disabled = false;
+    if (error) { $("bmsg").hidden = false; $("bmsg").textContent = "บันทึกไม่ได้: " + App.errText(error); return; }
+    bsheet.close(); UXM.toast("บันทึกเงินในบัญชีแล้ว ✓"); await load();
+  };
+  // ---- close / reopen
+  async function closeMonth() {
+    $("cta").disabled = true;
+    const { error } = await supabase.rpc("month_close_do", { p_ym: cur });
+    $("cta").disabled = false;
+    if (error) { $("cmsg").hidden = false; $("cmsg").textContent = "ปิดไม่ได้: " + App.errText(error); return; }
+    UXM.toast("ปิดเดือน " + mname(cur) + " แล้ว ✓"); await load(); scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $("reopen").onclick = () => { $("rmsg").hidden = true; rsheet.open(); };
+  $("rgo").onclick = async () => {
+    $("rgo").disabled = true;
+    const { error } = await supabase.rpc("month_reopen", { p_ym: cur });
+    $("rgo").disabled = false;
+    if (error) { $("rmsg").hidden = false; $("rmsg").textContent = "เปิดไม่ได้: " + App.errText(error); return; }
+    rsheet.close(); UXM.toast("เปิดเดือน " + mname(cur) + " ใหม่แล้ว"); await load();
+  };
+  await load();
+})().catch((e) => { if (e.message !== "denied") { const b = document.getElementById("blocked"); b.hidden = false; b.textContent = "เปิดไม่ขึ้น: " + App.errText(e); } });
+</script></body></html>
