@@ -35,10 +35,12 @@
 .mc-amt.none { font: 400 14px/1.6 var(--font-body); color: var(--color-ink-soft); }
 .mc-d { grid-column: 2 / 4; margin: 0; font-size: 15px; color: var(--color-secondary); font-variant-numeric: tabular-nums; }
 .mc-d.imp { color: var(--mc-imp-ink); font-weight: 500; }
+.mc-d.paid::before { content: "✓ "; color: var(--color-success); font-weight: 700; }
+.mc-d.none { color: var(--color-ink-soft); } .mc-d.none::before { content: "– "; }
 .mc-d b { font-weight: 500; color: var(--color-success); margin-right: 6px; }
 .mc-who { grid-column: 2 / 4; display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 13px; color: var(--color-ink-soft); }
 .mc-who svg { width: 14px; height: 14px; flex: none; }
-.mc-act { grid-column: 2 / 4; margin-top: 8px; display: flex; }
+.mc-act { grid-column: 2 / 4; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
 .mc-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--tint-primary); color: var(--color-primary-dark); font: 500 16px var(--font-head); text-decoration: none; }
 .mc-go.grey { background: var(--color-fill); color: var(--color-foreground); }
 .mc-go:active { background: var(--tint-primary-pressed); }
@@ -83,6 +85,8 @@ a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
 .mc-f label small { display: block; font-size: 13px; color: var(--color-ink-soft); }
 .mc-f .in { width: 150px; flex: none; }
 .mc-f .in > input { text-align: right; }
+.mc-ck { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--color-border); font-size: 16px; color: var(--color-foreground); }
+.mc-ck input { width: 24px; height: 24px; margin: 0; accent-color: var(--color-foreground); flex: none; }
 .mc-gh { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 6px; font: 600 17px var(--font-head); color: var(--color-foreground); }
 .mc-gh span { font: 400 14px var(--font-body); color: var(--color-ink-soft); }
 .mc-tot { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 2px solid var(--color-foreground); font-size: 15px; }
@@ -117,6 +121,12 @@ a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
   <p class="meta" style="margin:2px 0 0">ยอดในแอปธนาคาร ณ วันสุดท้ายของเดือน</p>
   <div class="mc-f"><label for="bank">เงินในบัญชี</label><span class="in"><input type="number" inputmode="decimal" id="bank"><span class="sfx">บาท</span></span></div></div>
   <div class="foot"><button class="btn primary" id="bsave" type="button">บันทึกเงินในบัญชี</button><p id="bmsg" class="err" hidden></p></div></dialog>
+<dialog id="ns" class="bsheet" aria-labelledby="nsh"><div class="body"><div class="grab"></div>
+  <div class="hd"><b id="nsh">เดือนนี้ไม่มีจ่าย</b><button class="x" type="button" aria-label="ปิด" autofocus>✕</button></div>
+  <p class="meta" style="margin:2px 0 0">ติ๊กรายการที่เดือนนี้ไม่มีบิล</p>
+  <p class="meta" style="margin:2px 0 0">เดือนหน้าแอปจะถามใหม่</p>
+  <div id="nlist"></div></div>
+  <div class="foot"><button class="btn primary" id="nsave" type="button">บันทึกรายการที่ไม่มีจ่าย</button><p id="nmsg" class="err" hidden></p></div></dialog>
 <dialog id="rs" class="bsheet" aria-labelledby="rsh"><div class="body"><div class="grab"></div>
   <div class="hd"><b id="rsh">เปิดเดือนนี้ใหม่ไหม</b><button class="x" type="button" aria-label="ปิด" autofocus>✕</button></div>
   <p class="meta" style="margin:2px 0 0">ใบสรุปที่ปิดไว้จะหายไป</p>
@@ -154,7 +164,7 @@ a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
   const nextStart = (v) => { const [y, m] = v.split("-").map(Number); return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10); };
   const shift = (d) => { const [y, m] = cur.split("-").map(Number); cur = new Date(Date.UTC(y, m - 1 + d, 1)).toISOString().slice(0, 7); history.replaceState(null, "", "?m=" + cur); load(); };
   $("mp").onclick = () => shift(-1); $("mn").onclick = () => shift(1);
-  const dsheet = UXD.sheet($("ds")), bsheet = UXD.sheet($("bs")), rsheet = UXD.sheet($("rs"));
+  const dsheet = UXD.sheet($("ds")), bsheet = UXD.sheet($("bs")), rsheet = UXD.sheet($("rs")), nsheet = UXD.sheet($("ns"));
   let S = null; // last month_close_status
 
   // one step row · a = { n, title, state: ok|imp|opt, amt, amtCls, lines: [[text, cls]], who: [icon, text], act: [label, href|fn, grey] }
@@ -162,7 +172,7 @@ a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
     + `<h3><b>${a.n}</b>${a.title}</h3><p class="mc-amt ${a.amtCls || ""}">${a.amt}</p>`
     + a.lines.map(([t, c], i) => `<p class="mc-d ${c || ""}">${i === 0 && a.state === "ok" ? "<b>เสร็จ</b>" : ""}${t}</p>`).join("")
     + `<p class="mc-who">${I[a.who[0]]}${a.state === "ok" && a.who[0] === "me" ? "เจ้าของทำ" : a.who[1]}</p>`
-    + (a.act ? `<div class="mc-act">${a.act[1].includes(".html") ? `<a class="mc-go${a.act[2] ? " grey" : ""}" href="${a.act[1]}">${a.act[0]}</a>` : `<button type="button" class="mc-go${a.act[2] ? " grey" : ""}" data-s="${a.n}">${a.act[0]}</button>`}</div>` : "")
+    + (a.act || a.act2 ? `<div class="mc-act">${[a.act, a.act2].filter(Boolean).map((x) => x[1].includes(".html") ? `<a class="mc-go${x[2] ? " grey" : ""}" href="${x[1]}">${x[0]}</a>` : `<button type="button" class="mc-go${x[2] ? " grey" : ""}" data-k="${x[1]}">${x[0]}</button>`).join("")}</div>` : "")
     + `</article>`;
   const baht = (n) => `${n}<small>บาท</small>`;
   const nw = (names) => names.map((n) => `<span class="mc-nw">${esc(n)}</span>`).join(" "); // a Thai name never breaks mid-word
@@ -188,9 +198,12 @@ a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
       who: ["auto", "แอปเทียบเอง"], act: closed || !bad.length ? null : ["ไปดูเงินฝาก", "deposit.html?d=" + bad[0].date] });
     // 4 fixed expenses
     const paid = s.fixed.paid || [], miss = s.fixed.missing || [], fx = paid.reduce((a, p) => a + (+p.amount || 0), 0);
+    const items = s.fixed.items || [], none = items.filter((i) => i.none).map((i) => i.name); // 0113
+    const noneL = none.length ? [["ไม่มีจ่ายเดือนนี้ " + nw(none), "none"]] : [];
     out.push({ n: 4, title: "รายจ่ายประจำ", state: s.fixed.ok ? "ok" : "imp", amt: baht(num(fx)),
-      lines: s.fixed.ok ? [[`ลงครบ ${paid.length} รายการ`]] : [...(paid.length ? [["ลงแล้ว " + nw([...new Set(paid.map((p) => p.name))])]] : []), ["ยังขาด " + nw(miss), "imp"]],
-      who: ["me", "ต้องลงเอง"], act: closed || s.fixed.ok ? null : ["ไปลงรายจ่าย", "expense.html"] });
+      lines: s.fixed.ok ? [[`ลงครบ ${paid.length} รายการ`], ...noneL] : [...(paid.length ? [["ลงแล้ว " + nw([...new Set(paid.map((p) => p.name))]), "paid"]] : []), ...noneL, ["ยังขาด " + nw(miss), "imp"]],
+      who: ["me", "ต้องลงเอง"], act: closed || s.fixed.ok ? null : ["ไปลงรายจ่าย", "expense.html"],
+      act2: closed || !items.length ? null : [none.length ? "แก้บิลที่ไม่มีจ่าย" : "เลือกบิลที่เดือนนี้ไม่มี", "fn", true] });
     // 5 delivery apps' real deductions
     const d = s.deduct, real = c.deduct_real || {}, lmT = (+d.lineman_gp || 0) + (+d.lineman_ads || 0) + (+d.lineman_fee || 0);
     const parts = [];
@@ -269,19 +282,20 @@ a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
     $("cnt").className = okN === 7 ? "ok" : ""; $("cnt").textContent = okN === 7 ? "ครบ 7 ขั้น" : `เสร็จ ${okN} จาก 7`;
     const first = closed ? null : need.find((a) => a.act);
     const open = list.filter((a) => a.state !== "ok").map((a) => a === first ? { ...a, act: null } : a), fin = list.filter((a) => a.state === "ok");
+    const SHEET = { ds: openDeduct, bs: openBank, fn: openNone };
     $("steps").hidden = !open.length;
     $("steps").innerHTML = open.map(row).join("");
     $("fold").hidden = !fin.length; $("finN").textContent = `เสร็จแล้ว ${fin.length} ขั้น`; $("fin").innerHTML = fin.map(row).join("");
-    $("stepsBox").querySelectorAll("[data-s]").forEach((b) => b.onclick = () => (b.dataset.s === "5" ? openDeduct : openBank)());
+    $("stepsBox").querySelectorAll("[data-k]").forEach((b) => b.onclick = () => SHEET[b.dataset.k]());
     receipt(v, closed, closed ? r.real : null);
     // bottom
     $("closedBox").hidden = !closed; $("bar").hidden = closed; $("cmsg").hidden = true;
     if (closed) return;
-    if (r.ready) { $("barNote").textContent = "ปิดแล้วล็อกตัวเลขเดือนนี้ แก้ได้ถ้าเปิดใหม่"; $("cta").textContent = "ปิดเดือน " + mname(cur); $("cta").disabled = false; $("cta").onclick = closeMonth; }
+    if (r.ready) { $("barNote").textContent = "ปิดแล้วส่งใบสรุปเข้า LINE และล็อกตัวเลขเดือนนี้"; $("cta").textContent = "ปิดเดือน " + mname(cur); $("cta").disabled = false; $("cta").onclick = closeMonth; }
     else if (first) {
       $("barNote").textContent = r.month_over ? "ปิดเดือนได้เมื่อครบขั้น 1 ถึง 6" : `ปิดได้ตั้งแต่ ${dname(nextStart(cur))}`;
       $("cta").textContent = first.act[0]; $("cta").disabled = false;
-      $("cta").onclick = first.act[1].includes(".html") ?() => { location.href = first.act[1]; } : first.act[1] === "ds" ? openDeduct : openBank;
+      $("cta").onclick = first.act[1].includes(".html") ? () => { location.href = first.act[1]; } : SHEET[first.act[1]];
     } else { $("barNote").textContent = need.length ? "รอแอปเช็กเอง" : `ปิดได้ตั้งแต่ ${dname(nextStart(cur))}`; $("cta").textContent = "ยังปิดเดือนไม่ได้"; $("cta").disabled = true; $("cta").onclick = null; }
   }
 
@@ -318,6 +332,25 @@ a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
     if (error) { $("dmsg").hidden = false; $("dmsg").textContent = "บันทึกไม่ได้: " + App.errText(error); return; }
     dsheet.close(); UXM.toast("บันทึกยอดหักแล้ว ✓"); await load();
   };
+  // ---- sheet: fixed items with no bill this month (0113)
+  function openNone() {
+    $("nsh").textContent = "เดือน " + mname(cur) + " ไม่มีจ่าย";
+    $("nlist").innerHTML = (S.steps.fixed.items || []).map((i) => `<label class="mc-ck"><input type="checkbox" value="${esc(i.id)}"${i.none ? " checked" : ""}>${esc(i.name)}</label>`).join("");
+    // nothing ticked: nothing to save unless some were ticked before (then the button takes them all back)
+    const had = (S.steps.fixed.items || []).some((i) => i.none);
+    const count = () => { const k = $("nlist").querySelectorAll("input:checked").length;
+      $("nsave").textContent = k ? `บันทึก ${k} รายการไม่มีจ่าย` : had ? "เอาที่ติ๊กไว้ออกทั้งหมด" : "ติ๊กอย่างน้อย 1 รายการ"; $("nsave").disabled = !k && !had; };
+    $("nlist").onchange = count; count();
+    $("nmsg").hidden = true; nsheet.open();
+  }
+  $("nsave").onclick = async () => {
+    const ids = [...$("nlist").querySelectorAll("input:checked")].map((i) => i.value);
+    $("nsave").disabled = true;
+    const { error } = await supabase.rpc("month_fixed_none_save", { p_ym: cur, ids });
+    $("nsave").disabled = false;
+    if (error) { $("nmsg").hidden = false; $("nmsg").textContent = "บันทึกไม่ได้: " + App.errText(error); return; }
+    nsheet.close(); UXM.toast("บันทึกแล้ว ✓"); await load();
+  };
   // ---- sheet: bank balance
   function openBank() { $("bank").value = S.steps.bank.amount ?? ""; $("bmsg").hidden = true; bsheet.open(); }
   $("bsave").onclick = async () => {
@@ -335,7 +368,10 @@ a.mc-r svg { width: 16px; height: 16px; color: var(--color-chevron); }
     const { error } = await supabase.rpc("month_close_do", { p_ym: cur });
     $("cta").disabled = false;
     if (error) { $("cmsg").hidden = false; $("cmsg").textContent = "ปิดไม่ได้: " + App.errText(error); return; }
-    UXM.toast("ปิดเดือน " + mname(cur) + " แล้ว ✓"); await load(); scrollTo({ top: 0, behavior: "smooth" });
+    // 0113: the summary card to the owner's LINE (the close itself is already saved · a failed send only says so)
+    const sent = await App.fn("notify", { card: "month", ym: cur }).catch(() => null);
+    UXM.toast("ปิดเดือน " + mname(cur) + " แล้ว ✓" + (sent && sent.ok ? " ส่งใบสรุปเข้า LINE แล้ว" : " ส่งเข้า LINE ไม่ได้"));
+    await load(); scrollTo({ top: 0, behavior: "smooth" });
   }
   $("reopen").onclick = () => { $("rmsg").hidden = true; rsheet.open(); };
   $("rgo").onclick = async () => {
